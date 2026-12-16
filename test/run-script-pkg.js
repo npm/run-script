@@ -3,6 +3,9 @@ const spawk = require('spawk')
 const runScript = require('..')
 
 const isWindows = process.platform === 'win32'
+// @npmcli/promise-spawn resolves bare shell names to a full path before spawning,
+// so use a path that is passed through unchanged and matched by the spawk mocks.
+const sh = '/bin/sh'
 const emptyDir = t.testdir({})
 
 const pkill = process.kill
@@ -18,11 +21,11 @@ t.test('run-script-pkg', async t => {
   t.teardown(() => process.removeListener('log', logHandler))
 
   await t.test('stdio inherit no args and a pkgid', async t => {
-    spawk.spawn('sh', a => a.includes('bar\nbaz\n'))
+    spawk.spawn(sh, a => a.includes('bar\nbaz\n'))
     await runScript({
       event: 'foo',
       path: emptyDir,
-      scriptShell: 'sh',
+      scriptShell: sh,
       env: {
         environ: 'value',
       },
@@ -41,11 +44,11 @@ t.test('run-script-pkg', async t => {
   })
 
   await t.test('stdio inherit args and no pkgid', async t => {
-    spawk.spawn('sh', a => a.includes('bar baz buzz'))
+    spawk.spawn(sh, a => a.includes('bar baz buzz'))
     await runScript({
       event: 'foo',
       path: emptyDir,
-      scriptShell: 'sh',
+      scriptShell: sh,
       env: {
         environ: 'value',
       },
@@ -64,11 +67,11 @@ t.test('run-script-pkg', async t => {
   })
 
   await t.test('pkg has foo script, with stdio pipe', async t => {
-    spawk.spawn('sh', a => a.includes('bar'))
+    spawk.spawn(sh, a => a.includes('bar'))
     await runScript({
       event: 'foo',
       path: emptyDir,
-      scriptShell: 'sh',
+      scriptShell: sh,
       env: {
         environ: 'value',
       },
@@ -85,11 +88,11 @@ t.test('run-script-pkg', async t => {
   })
 
   await t.test('pkg has foo script, with stdio pipe and args', async t => {
-    spawk.spawn('sh', a => a.includes('bar a b c'))
+    spawk.spawn(sh, a => a.includes('bar a b c'))
     await runScript({
       event: 'foo',
       path: 'path',
-      scriptShell: 'sh',
+      scriptShell: sh,
       env: {
         environ: 'value',
       },
@@ -112,11 +115,11 @@ t.test('run-script-pkg', async t => {
       'binding.gyp': 'exists',
     })
 
-    spawk.spawn('sh', a => a.includes('node-gyp rebuild'))
+    spawk.spawn(sh, a => a.includes('node-gyp rebuild'))
     await runScript({
       event: 'install',
       path: testdir,
-      scriptShell: 'sh',
+      scriptShell: sh,
       env: {
         environ: 'value',
       },
@@ -138,7 +141,7 @@ t.test('run-script-pkg', async t => {
     const res = await runScript({
       event: 'install',
       path: testdir,
-      scriptShell: 'sh',
+      scriptShell: sh,
       env: {
         environ: 'value',
       },
@@ -155,11 +158,11 @@ t.test('run-script-pkg', async t => {
   })
 
   t.test('end stdin if present', async t => {
-    const interceptor = spawk.spawn('sh', a => a.includes('cat'))
+    const interceptor = spawk.spawn(sh, a => a.includes('cat'))
     await runScript({
       event: 'cat',
       path: emptyDir,
-      scriptShell: 'sh',
+      scriptShell: sh,
       pkg: {
         _id: 'kitty@1.2.3',
         scripts: {
@@ -183,11 +186,11 @@ t.test('run-script-pkg', async t => {
       // make the process.kill actually stop things
       throw new Error('process killed')
     }
-    spawk.spawn('sh', a => a.includes('sleep 1000000')).signal('SIGFOO')
+    spawk.spawn(sh, a => a.includes('sleep 1000000')).signal('SIGFOO')
     await t.rejects(runScript({
       event: 'sleep',
       path: emptyDir,
-      scriptShell: 'sh',
+      scriptShell: sh,
       stdio: 'inherit',
       banner: false,
       signalTimeout: 1,
@@ -223,11 +226,11 @@ t.test('run-script-pkg', async t => {
       // make the process.kill actually stop things
       throw new Error('process killed')
     }
-    spawk.spawn('sh', a => a.includes('sleep 1000000')).signal('SIGFOO')
+    spawk.spawn(sh, a => a.includes('sleep 1000000')).signal('SIGFOO')
     await t.rejects(runScript({
       event: 'sleep',
       path: emptyDir,
-      scriptShell: 'sh',
+      scriptShell: sh,
       stdio: 'inherit',
       banner: false,
       signalTimeout: 1,
@@ -262,12 +265,12 @@ t.test('run-script-pkg', async t => {
       signal = s
       // do nothing here to emulate process.kill not killing the process
     }
-    spawk.spawn('sh', a => a.includes('sleep 1000000')).signal('SIGFOO')
+    spawk.spawn(sh, a => a.includes('sleep 1000000')).signal('SIGFOO')
     await t.rejects(runScript({
       event: 'sleep',
       path: emptyDir,
       stdio: 'inherit',
-      scriptShell: 'sh',
+      scriptShell: sh,
       banner: false,
       signalTimeout: 1,
       pkg: {
@@ -291,12 +294,12 @@ t.test('run-script-pkg', async t => {
   })
 
   t.test('rejects if stdio is not inherit', async t => {
-    spawk.spawn('sh', a => a.includes('sleep 1000000')).signal('SIGFOO')
+    spawk.spawn(sh, a => a.includes('sleep 1000000')).signal('SIGFOO')
     await t.rejects(runScript({
       event: 'sleep',
       path: emptyDir,
       banner: false,
-      scriptShell: 'sh',
+      scriptShell: sh,
       signalTimeout: 1,
       pkg: {
         _id: 'husky@1.2.3',
